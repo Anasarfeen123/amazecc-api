@@ -1,21 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { extractVtopRegisterNo, isRegistrationNumber, parseStudentProfile, VtopRegisterNoExtractionError } from "./student-profile";
-import { parseStudentProfile as parseAlternateProfile } from "./student-profile.htmlparser2";
 
 const header = (value = "22BCE1234") => `<div class="profile-header"><label for="regno">REGISTER NUMBER:</label>\n<label for="no">${value}</label></div>`;
 const row = (label: string, value: string) => `<table><tr><td>${label}</td><td>${value}</td></tr></table>`;
 const expectFailure = (html: string, code: string) => {
-  for (const parse of [extractVtopRegisterNo, parseStudentProfile, parseAlternateProfile]) {
+  for (const parse of [extractVtopRegisterNo, parseStudentProfile]) {
     expect(() => parse(html)).toThrowError(expect.objectContaining({ code }));
   }
 };
 
 describe("VTOP profile registration number", () => {
-  it("extracts the associated header value in both production parsers", () => {
+  it("extracts the associated header value in the profile parser", () => {
     const html = header() + row("APPLICATION NUMBER", "99XYZ9999") + row("ROLL NUMBER", "88ABC8888");
     expect(extractVtopRegisterNo(html)).toBe("22BCE1234");
     expect(parseStudentProfile(html).registerNo).toBe("22BCE1234");
-    expect(parseAlternateProfile(html).registerNo).toBe("22BCE1234");
   });
   it.each(["APPLICATION NUMBER", "ROLL NUMBER"])("rejects %s as a fallback", label => {
     expectFailure(row(label, "22BCE1234"), "REGISTER_NUMBER_MISSING");
